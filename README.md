@@ -1,37 +1,203 @@
 # RAAI Agent
 
-A local evidence-grounded research workspace for organizing RAAI project documents, finding source excerpts and preparing reviewable application drafts.
+## العرض المحلي والوثائق
 
-## Features
+[دليل التجربة والتشغيل](main.md) · [ملف التعريف PDF](docs/Project-Overview.pdf) · [نتائج الفحص](CHECK-REPORT.md)
 
-- Organize and import project documents into a versioned library.
-- Search accepted evidence with SQLite FTS5, bilingual expansion and source locators.
-- Plan tasks, retrieve evidence for each requirement, generate drafts with a local Ollama model and review coverage.
-- Review proposed facts and source revisions before publishing a new knowledge snapshot.
-- Calculate from approved cell evidence, edit and export drafts, and manage background jobs and backups.
 
-## Repository branches
+**مساعد محلي لملفات مشروع راعي.** بيجمع مستندات المشروع في مكتبة منظمة، ويستخدمها للإجابة على الأسئلة وتجهيز مسودات للمسابقات والحاضنات. تقدر تفتح مصدر كل نقطة، تراجع التغييرات قبل اعتمادها، وتحدد نسخة المعرفة اللي الإيجنت يشتغل عليها.
 
-| Branch | Contents |
-| --- | --- |
-| [main](https://github.com/zeadhelal579-ux/raai-agent/tree/main) | Project overview |
-| [frontend](https://github.com/zeadhelal579-ux/raai-agent/tree/frontend) | Original React dashboard |
-| [backend](https://github.com/zeadhelal579-ux/raai-agent/tree/backend) | FastAPI, SQLite, worker, local runtime, tests and setup |
-| [ai](https://github.com/zeadhelal579-ux/raai-agent/tree/ai) | Local model orchestration, retrieval, evidence verification and writing guides |
-| [frontend-deploy](https://github.com/zeadhelal579-ux/raai-agent/tree/frontend-deploy) | Complete interactive portfolio showcase using fictional sample data |
+راعي مفيد لما يكون عندك أكثر من Business Plan أو Deck، ومقابلات ونتائج تحقق وحسابات متفرقة. مثلًا، لو طلبت Business Model Canvas، الإيجنت يقسّم الشغل للأقسام التسعة، يبحث عن الأدلة المناسبة لكل قسم، ويبيّن البنود اللي فيها دليل ناقص أو اختلاف بين المصادر.
 
-## Running locally
+## الفهرس
 
-In the prepared original project folder, run:
+- [التشغيل](#التشغيل)
+- [الاستخدام اليومي](#الاستخدام-اليومي)
+- [تنظيم الملفات والإصدارات](#تنظيم-الملفات-والإصدارات)
+- [من التاسك إلى الإجابة](#من-التاسك-إلى-الإجابة)
+- [الموديلات والخصوصية](#الموديلات-والخصوصية)
+- [هيكل المشروع](#هيكل-المشروع)
+- [الصيانة وحل المشاكل](#الصيانة-وحل-المشاكل)
+
+## التشغيل
+
+### Linux على الجهاز المجهّز
+
+أمر التشغيل اليومي موجود كمان في [RUN.txt](RUN.txt). من جذر المشروع شغّل:
 
 ```bash
 bash run-local.sh
 ```
 
-Open http://127.0.0.1:8775/ and enter the launch code printed in the terminal. Linux requires Python 3.12, uv, Node.js, npm and Ollama. Keep your own source documents and local models in their designated directories.
+1. استنى ظهور سطر `Launch code` في التيرمنال.
+2. افتح [واجهة راعي](http://127.0.0.1:8775/)، وانسخ الكود من التيرمنال والصقه في خانة الدخول.
+3. سيب التيرمنال مفتوح أثناء الاستخدام. اضغط `Ctrl+C` لما تحب توقف التشغيل.
 
-The Vercel-ready showcase reuses the entire React interface with a browser-local sample adapter. It demonstrates the library, chat, citations, proposals, calculations and settings. It does not connect to the private local knowledge base or run a live model.
+الأمر بيشغّل واجهة React من النسخة المبنية، والـAPI، والـworker، وOllama المحلي. لو عايز تستورد وتراجع الملفات والمودل لسه بيتجهز، شغّل `bash run-local.sh --library-only`.
 
-## Stack
+<details>
+<summary>الإعداد الأول على Linux</summary>
 
-React, TypeScript, Vite, FastAPI, SQLite FTS5, Python, Ollama.
+جهّز `uv` وNode.js وnpm وOllama المحلي. من جذر المشروع:
+
+```bash
+raai_venv="${XDG_DATA_HOME:-$HOME/.local/share}/raai-agent/venv"
+uv venv --python 3.12 "$raai_venv"
+uv pip sync --python "$raai_venv/bin/python" requirements.lock
+npm --prefix frontend ci
+npm --prefix frontend run build
+bash run-local.sh
+```
+
+الـlauncher بيستخدم مخزن الموديلات `.scratch/runtime/models/`. الموديل لازم يكون متاح في نسخة Ollama اللي راعي شغّلها. استخراج النص من الصور والصفحات الممسوحة يحتاج Tesseract وحزمة اللغة المناسبة لو هتستخدم OCR.
+
+</details>
+
+<details>
+<summary>التشغيل والإعداد على Windows</summary>
+
+من PowerShell داخل جذر المشروع:
+
+```powershell
+.\scripts\start.ps1
+```
+
+العنوان الافتراضي [واجهة راعي على Windows](http://127.0.0.1:8765/). استخدم كود الدخول اللي ظهر في التيرمنال. لتجهيز نسخة جديدة، نفّذ `.\scripts\setup.ps1` وبعدها `.\scripts\install-model.ps1`. لتشغيل المكتبة مؤقتًا استخدم `.\scripts\start.ps1 -LibraryOnly`.
+
+</details>
+
+## الاستخدام اليومي
+
+| الشاشة | تستخدمها إمتى |
+| --- | --- |
+| **Chat** | اسأل عن المشروع، اطلب مسودة، ارفع قالب اللجنة، راجع تغطية البنود، وافتح الأدلة أو صدّر الناتج. |
+| **Library** | افحص الـinput، وابحث في المكتبة، وافتح الملف وإصداراته، أو احسب قيمة من خلايا أو سجلات محددة. |
+| **Review** | راجع إضافات الملفات والإصدارات والحقائق، واختر التغييرات اللي هتطبقها. |
+| **Settings** | اختبر المودل واختار لغة الواجهة والإجابة، وتابع العمليات الخلفية والنسخ الاحتياطية. |
+
+### أول تجربة
+
+1. حط الملفات الجديدة في `RAAI_Files/input/`.
+2. افتح **Library → Check inbox** وراجع الوجهات والتكرار، وبعدها **Organize and import**.
+3. اعتمد التغييرات المطلوبة من **Review**. ده اللي ينشر نسخة المعرفة الجديدة.
+4. في محادثة قديمة فعّل **Use latest knowledge** لو عايز تستخدم النسخة المنشورة الجديدة.
+5. جرّب `اعمل BMC لراعي` أو `Compare the proposed SaaS prices and cite each source`. فعّل **Review requirements first** لو عايز تراجع بنود التاسك قبل ما يبدأ التوليد.
+
+لو رفعت مرفقًا للشات، اختار دوره. **Task template** لقالب اللجنة اللي يحدد شكل المطلوب، و**Task evidence** لمصدر إضافي يُستخدم في التاسك. المستند اللي عايزه يبقى متاح للتاسكات الجاية ضيفه للمكتبة عن طريق الاستيراد.
+
+## تنظيم الملفات والإصدارات
+
+واجهة المكتبة بتعرض **خطة ترتيب** قبل معالجة الـinput. المسار المقترح بيعتمد على تصنيف المشروع واسم الملف. لو عايز تحدد الوجهة بنفسك، اعمل فولدر باسم القسم تحت `input/`، مثل `input/07-financials/`. ممكن كمان تحط الملفات في `sources/` وتستخدم **Scan folders** عشان ترصد الجديد أو اللي اتغيّر.
+
+| نوع الملف | طريقة المعالجة |
+| --- | --- |
+| نسخة مطابقة | مقارنة SHA-256 قبل إدخال نسخة تانية من نفس المحتوى. |
+| عرض أقصر | لبعض عروض PDF وPPTX، الإيجنت يقارن بصمات الصفحات أو السلايدات. لو ثبت إن محتواه مغطّى بالترتيب داخل عرض أشمل، يظهر كنسخة مغطاة في خطة الاستيراد. |
+| إصدار مختلف | تقدر تراجعه كإصدار جديد وتحدد الأقسام اللي تتحدّث. الإصدارات والأقسام السابقة تفضل متاحة حسب حالة المصدر ونطاق البحث. |
+
+المسار العادي للاستيراد بيحفظ النسخ المطابقة أو المغطاة تحت `RAAI_Files/backups/intake/` مع سجل الاستيراد. العمل على نسخة حالية أو نقل مصدر أو أرشفته أو إضافة حقيقة معتمدة بيتم من خلال اقتراح تختار بنوده في **Review**.
+
+### الصيغ وجودة الاستخراج
+
+- **PDF وPowerPoint وWord** لاستشهادات بالصفحة أو السلايد أو القسم.
+- **Excel وCSV** لاستخراج الخلايا والسجلات مع مواقعها. القيمة المحسوبة في Excel تعتمد على القيمة المخزّنة في الملف. لو مفيش قيمة مخزّنة، الإيجنت يعلّم الخانة للمراجعة.
+- **Markdown وTXT وJSON وHTML** للملفات النصية، وصور **PNG وJPG وTIFF** لما يكون OCR متاح.
+- ملفات مثل الفيديو ممكن تبقى محفوظة كأصول في المكتبة. لو مطلوب استخدامها كدليل نصي، استورد التفريغ مع بيانات المصدر.
+
+لو ظهر الملف بحالة `partial`، افتح تفاصيل الإصدار وراجع الصفحات أو الجداول اللي عليها تنبيه قبل استخدام أرقامها.
+
+## من التاسك إلى الإجابة
+
+```mermaid
+flowchart LR
+    U["إضافة الملفات"] --> L["استخراج الأدلة وفهرستها"]
+    L --> R["مراجعة التغييرات ونشر نسخة معرفة"]
+    T["طلب في الشات"] --> P["تقسيم الطلب إلى بنود"]
+    R --> S["بحث عن الأدلة لكل بند"]
+    P --> S
+    S --> M["كتابة المسودة بالمودل المحلي"]
+    M --> V["التحقق وعرض التغطية والمصادر"]
+    V --> F["مراجعة واعتماد وتصدير"]
+```
+
+### ١. تحديد بنود التاسك
+
+البنود اللي كتبتها صراحة أو اللي الإيجنت قدر يستخرجها من قالب مرفق لها الأولوية على التقسيم الافتراضي. راعي يتعرّف على طلبات كتابة الـ**BMC** وخطة العمل والعرض التقديمي والملخص التنفيذي ودراسة السوق، وبيظهر اسم الدليل المستخدم في الشات. كل دليل فيه قواعد للكتابة، وعناوين بالعربي والإنجليزي، واستعلام بحث لكل قسم. تعديل الدليل ينطبق على التاسكات الجديدة. [ملفات أدلة الكتابة](backend/raai/writing_guides)
+
+### ٢. تحديد نسخة المعرفة والبحث
+
+- **المعرفة الحالية:** المحادثة مثبتة على نسخة منشورة من المكتبة. راعي يبحث افتراضيًا في المصادر المقبولة في النسخة دي. فعّل **Use latest knowledge** لو نشرت تحديث وعايز المحادثة تستخدمه.
+- **الحقائق المعتمدة:** لما تعتمد قيمة محددة، راعي يربطها بالمصدر والوحدة والنطاق والفترة. ملفات زي `PROJECT_TRUTH_SHEET.md` و`GOLDEN_FACTS.md` بتتولّد من الحقائق المعتمدة وبتساعدك تراجعها.
+- **الأرشيف:** فعّل **Search current sources and archive** لو السؤال محتاج تاريخ الإصدارات، أو استخدم فلتر التاريخ أو فولدر المصادر حسب المطلوب.
+
+البحث الحالي نصي عن طريق **SQLite FTS5 وBM25**، مع مرادفات عربي وإنجليزي وترجيح لعبارات مهمة وأدلة الحقائق المعتمدة. يشغّل البحث لكل بند، ويبعت للمودل مقتطفات محدودة ومواقعها ضمن نطاق التاسك. لو استرجع طرفًا من تعارض مسجّل، البحث العام يحاول يضم الطرف التاني داخل نسخة المعرفة المسموح بها.
+
+### ٣. التوليد والتحقق
+
+المودل يكتب ادعاءات قصيرة ومع كل ادعاء معرّف الدليل والاقتباس اللي استند عليه. طبقة التحقق تراجع إن الاقتباس موجود في المصدر المناسب، وإن الرقم ووحدته مدعومين في الاقتباس، وتعلّم حالات OCR والصيغ اللي محتاجة مراجعة. الصياغة الحرة ممكن تحتاج مراجعة بشرية حتى مع وجود اقتباس صحيح.
+
+في **Task coverage** هتلاقي حالة كل بند: مغطّى، مغطّى جزئيًا، ناقص، أو متعارض. افتح الاستشهاد من الإجابة عشان تراجع مكانه. التعارضات المسجّلة تظهر بملاحظاتها وأدلتها لما تدخل نطاق التاسك. التحقق البرمجي يمسك مشكلات المراجع والسياق العددي، ومعاني زي الفرق بين «مخطّط» و«تم تنفيذه» تعتمد كمان على وضوح المصدر ومراجعة الادعاء قبل الاعتماد.
+
+### ٤. الحسابات والمخرجات
+
+- **الأرقام:** أداة **Calculations** في المكتبة تنفّذ الجمع، وعدّ القيم الفريدة، والنسبة من خلايا أو سجلات تختارها. النتيجة بتعرض مدخلاتها ومصادرها. اختار الخلايا من نسخة المعرفة المناسبة وراجع وحدة القياس والفترة.
+- **المسودة:** تقدر تعدّل النص، تراجع التغطية، وتنزّل نسخة بصفتها مسودة. اعتماد البنود مرتبط بحالة التحقق والمراجع.
+- **التصدير:** الواجهة تدعم **Markdown** و**TXT** والنسخ إلى الحافظة مع خيار إضافة المصادر. دليل الـPitch Deck ينتج نصًا جاهزًا للسلايدات. لو التسليم المطلوب PDF أو PPTX أو XLSX، استخدم النص أو الأرقام المراجعة واستكمل الإخراج في الأداة المناسبة.
+
+## الموديلات والخصوصية
+
+- الإعداد الافتراضي `qwen3.5:9b-q4_K_M`. نسخة المشروع الحالية فيها كمان `gemma4:12b` كمودل محلي بديل. للتبديل استخدم **Settings → Test model → Save model**. اختبار المودل يتحقق إنه موجود في Ollama، وتسجيل بصمته يحدد النسخة اللي تم اختبارها.
+- تشغيل Linux الحالي مضبوط على CPU. حجم المهمة وعدد أقسامها والأدلة المُرسلة بيأثروا في الوقت. شوف مرحلة التاسك في الشات، ومتابعة العمليات في **Settings**.
+- الـAPI وOllama مربوطين بـ`127.0.0.1`، وتشغيل Ollama للمشروع يعطّل ميزات الـCloud. الملفات والمحادثات ونسخ المعرفة موجودة محليًا. كود بدء التشغيل بيفتح جلسة صاحب المشروع اللي تقدر تعتمد التغييرات وتوصل للمستندات.
+- حالة توزيع المصدر بتأثر في الوصول. المصدر المحجوب يُستبعد من الاسترجاع، والمصدر المقيّد ممكن يمنع تصدير إجابة اعتمدت عليه. دي ضوابط داخل التطبيق والبيانات تظل خاضعة لصلاحيات الجهاز.
+
+## هيكل المشروع
+
+| المسار | المحتوى |
+| --- | --- |
+| [RUN.txt](RUN.txt) | الأمر اليومي ورابط الواجهة وخطوات الدخول. |
+| [backend/raai/](backend/raai) | FastAPI وworker، تحليل الملفات، البحث، التحقق، SQLite وأدلة الكتابة. |
+| [frontend/](frontend) | واجهة React وTypeScript ونسخة `dist/` اللي بيقدمها الـAPI. |
+| [scripts/](scripts) و[tests/](tests) | التشغيل والإعداد والصيانة، واختبارات الـAPI والواجهة. |
+| [docs/](docs) | [خطة التنفيذ](docs/RAAI_Agent_Implementation_Plan_AR.md) و[سجل التنظيف](docs/cleanup-2026-12-02.md). |
+| `RAAI_Files/input/` | نقطة إدخال الملفات الجديدة، مع إمكانية تحديد القسم بفولدر. |
+| `RAAI_Files/sources/` | الملفات المصنفة اللي بتعتمد عليها المكتبة. |
+| [RAAI_Files/knowledge/](RAAI_Files/knowledge) | المعرفة المشتقة و[تحليل المكتبة](RAAI_Files/knowledge/DATA_ANALYSIS_AR.md). |
+| `RAAI_Files/drafts/` و`RAAI_Files/exports/` | مساحة المسودات والمخرجات المحفوظة في المشروع. |
+| `RAAI_Files/backups/` | نسخ الاسترجاع وسجلات الاستيراد. |
+| `RAAI_Files/.agent/` | قواعد البيانات وفهرس الأدلة ومخزن نسخ الملفات. |
+| `.scratch/runtime/` و`.scratch/linux/` | ملفات التشغيل والموديلات المحلية، وسجلات Linux. |
+
+## الصيانة وحل المشاكل
+
+| اللي ظاهر | جرّب إيه |
+| --- | --- |
+| `Connection refused` | شغّل راعي من التيرمنال وسيبه مفتوح. اتأكد إنك فتحت العنوان اللي ظهر في سطر `RAAI workspace`. |
+| `Address already in use` | افتح العنوان لو راعي شغّال بالفعل. قبل فتح جلسة يدوي جديدة، اقفل جلسة التشغيل السابقة. ملف [RUN.txt](RUN.txt) فيه أمر إيقاف خدمة systemd في حالة استخدامها. |
+| الواجهة بتطلب كود دخول | انسخ كود التشغيل الحالي من سطر `Launch code`. استخدم **Copy** من قائمة التيرمنال وسيب أمر التشغيل شغّال. |
+| المودل غير متاح | شوف حالة Ollama والـworker في **Settings** أو سجلات `.scratch/linux/`. استخدم **Test model** للتأكد من نسخة المودل قبل إعادته للتاسك. |
+| ملف جديد مش ظاهر في الإجابة | راجع حالة الاستيراد، واعتمد المصدر من **Review**، واستخدم **Use latest knowledge** لو الشات مثبت على نسخة أقدم. |
+
+### النسخ الاحتياطي والاسترجاع
+
+من **Settings → Create backup** اعمل نسخة لقاعدة البيانات ومخزن الملفات. لو احتجت تسترجعها، استخدم فولدر جديد وفاضي، وبعد الفحص اضبط `workspace_root` في `config.toml` على مسار داخل المشروع. الملفات اللي لسه في الـinput، والمخرجات الخارجية، والموديلات تحتاج نسخًا منفصلة حسب مكانها.
+
+أوامر الصيانة من جذر المشروع على Linux:
+
+```bash
+raai_python="${XDG_DATA_HOME:-$HOME/.local/share}/raai-agent/venv/bin/python"
+PYTHONPATH="$PWD/backend" "$raai_python" -m raai.maintenance check
+PYTHONPATH="$PWD/backend" "$raai_python" -m raai.maintenance restore RAAI_Files/backups/BACKUP_ID restored-test
+```
+
+على Windows استخدم `.\scripts\maintenance.ps1 -Action check`، أو `.\scripts\maintenance.ps1 -Action restore -Bundle 'RAAI_Files\backups\BACKUP_ID' -Destination 'restored-test'`. استبدل `BACKUP_ID` بمعرّف النسخة اللي عايز تسترجعها.
+
+### التحقق أثناء التطوير
+
+```bash
+raai_python="${XDG_DATA_HOME:-$HOME/.local/share}/raai-agent/venv/bin/python"
+PYTHONPATH="$PWD/backend" "$raai_python" -m pytest -q
+npm --prefix frontend run build
+```
+
+لو بيئة Linux اتعملت من ملف المتطلبات بس، ثبّت تبعيات التطوير الأول باستخدام `uv pip install --python "$raai_python" '.[dev]'`. لتشغيل اختبارات المتصفح، استخدم `npm --prefix frontend test` بعد تجهيز Playwright أو ضبط `RAAI_BROWSER` على مسار المتصفح المحلي. راجع [دليل تقييم الدقة والموديلات](tests/eval/README.md) لمقارنة البحث وصحة الأرقام والاستشهادات على نفس نسخة المعرفة.

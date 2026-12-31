@@ -1,0 +1,14 @@
+workspace_root = "RAAI_Files"
+api_port = 8765
+runtime_base_url = "http://127.0.0.1:11445"
+model_tag = "qwen3.5:9b-q4_K_M"
+model_digest = ""
+context_tokens = 4096
+thinking_mode = false
+model_timeout_seconds = 600
+max_file_mib = 100
+max_batch_mib = 1024
+ui_language = "en"
+output_language = "en"
+ocr_language = "eng"
+
