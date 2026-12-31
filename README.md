@@ -1,37 +1,16 @@
-# RAAI Agent
+# RAAI Agent | Interactive portfolio showcase
 
-A local evidence-grounded research workspace for organizing RAAI project documents, finding source excerpts and preparing reviewable application drafts.
+Full React workspace with a browser-only demonstration adapter, sample sources, citations, chat drafts, review and publication, library search, numeric evidence calculations, and model settings. The sample records and calculations use fictional demonstration data. The browser simulates local model and background jobs; the real project runs Ollama and FastAPI locally.
 
-## Features
-
-- Organize and import project documents into a versioned library.
-- Search accepted evidence with SQLite FTS5, bilingual expansion and source locators.
-- Plan tasks, retrieve evidence for each requirement, generate drafts with a local Ollama model and review coverage.
-- Review proposed facts and source revisions before publishing a new knowledge snapshot.
-- Calculate from approved cell evidence, edit and export drafts, and manage background jobs and backups.
-
-## Repository branches
-
-| Branch | Contents |
-| --- | --- |
-| [main](https://github.com/zeadhelal579-ux/raai-agent/tree/main) | Project overview |
-| [frontend](https://github.com/zeadhelal579-ux/raai-agent/tree/frontend) | Original React dashboard |
-| [backend](https://github.com/zeadhelal579-ux/raai-agent/tree/backend) | FastAPI, SQLite, worker, local runtime, tests and setup |
-| [ai](https://github.com/zeadhelal579-ux/raai-agent/tree/ai) | Local model orchestration, retrieval, evidence verification and writing guides |
-| [frontend-deploy](https://github.com/zeadhelal579-ux/raai-agent/tree/frontend-deploy) | Complete interactive portfolio showcase using fictional sample data |
-
-## Running locally
-
-In the prepared original project folder, run:
+## Run the showcase
 
 ```bash
-bash run-local.sh
+npm ci
+npm run dev -- --port 9313
 ```
 
-Open http://127.0.0.1:8775/ and enter the launch code printed in the terminal. Linux requires Python 3.12, uv, Node.js, npm and Ollama. Keep your own source documents and local models in their designated directories.
+Open http://127.0.0.1:9313/ and use **زياد · Enter demo** or launch code `12345`.
 
-The Vercel-ready showcase reuses the entire React interface with a browser-local sample adapter. It demonstrates the library, chat, citations, proposals, calculations and settings. It does not connect to the private local knowledge base or run a live model.
+## Vercel
 
-## Stack
-
-React, TypeScript, Vite, FastAPI, SQLite FTS5, Python, Ollama.
+Import the `frontend-deploy` branch, Framework Vite, root directory `.`, build command `npm run build`, output directory `dist`. No environment variables required. Demo changes remain in session storage; document uploads demonstrate staging metadata without parsing private documents.
