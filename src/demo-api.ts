@@ -64,8 +64,11 @@ function makeResult(state:Store,question:string,requirements:Requirement[],langu
   return {result_status:"needs_review",markdown,result_revision_id:id(),review_state:"draft",coverage:{sections:requirements.map(r=>({...r,state:choices.length?"partial":"missing",issues:["sample_evidence_only"],evidence_ids:selected.map(x=>x.evidence_id)})),issues:["demonstration_not_live_model"],word_count:markdown.split(/\s+/).length,word_limit:limit}};
 }
 function makeTask(state:Store,question:string,manual:boolean,language:string,limit:number|null):Task {
-  const requirements=[{requirement_id:id(),label:question,required:true}];
-  return {task_id:id(),state:manual?"awaiting_task_review":"completed",job_id:null,row_version:1,snapshot_id:state.snapshot,spec:{requirements,word_limit:limit},result:manual?null:makeResult(state,question,requirements,language,limit)};
+  const canvas=/\bbmc\b|business model canvas|نموذج العمل/i.test(question);
+  const outline=language==="ar"?["شرائح العملاء","القيمة المقترحة","القنوات","علاقات العملاء","مصادر الإيرادات","الموارد الرئيسية","الأنشطة الرئيسية","الشراكات الرئيسية","هيكل التكاليف"]:["Customer segments","Value proposition","Channels","Customer relationships","Revenue streams","Key resources","Key activities","Key partners","Cost structure"];
+  const requirements=(canvas?outline:[question]).map(label=>({requirement_id:id(),label,required:true}));
+  const writing_guide=canvas?{title_en:"Business Model Canvas",title_ar:"نموذج العمل التجاري"}:undefined;
+  return {task_id:id(),state:manual?"awaiting_task_review":"completed",job_id:null,row_version:1,snapshot_id:state.snapshot,spec:{requirements,word_limit:limit,writing_guide},result:manual?null:makeResult(state,question,requirements,language,limit)};
 }
 let state:Store;
 try { const saved=sessionStorage.getItem(key); state=saved?JSON.parse(saved):seed(); } catch { state=seed(); }
