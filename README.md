@@ -1,5 +1,16 @@
 # RAAI Agent
 
+## Reassemble the local application from GitHub
+
+After cloning the `backend` branch, place the separate original frontend in the expected subdirectory:
+
+```bash
+git clone --branch frontend --single-branch https://github.com/zeadhelal579-ux/raai-agent.git frontend
+bash run-local.sh
+```
+
+Restore the local model files and your own document library as described below. The portfolio adapter lives separately on `frontend-deploy`.
+
 ## العرض المحلي والوثائق
 
 [دليل التجربة والتشغيل](main.md) · [ملف التعريف PDF](docs/Project-Overview.pdf) · [نتائج الفحص](CHECK-REPORT.md)
